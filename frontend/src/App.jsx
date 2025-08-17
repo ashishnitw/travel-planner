@@ -1,23 +1,24 @@
-import { useEffect, useState } from "react";
-import axios from "axios";
+import { Routes, Route } from "react-router-dom";
+import Navbar from "./components/Navbar";
+import HomePage from "./pages/HomePage";
+import DestinationsPage from "./pages/DestinationsPage";
+import AboutPage from "./pages/AboutPage";
+import NotFoundPage from "./pages/NotFoundPage";
+import Footer from "./components/Footer";
 
-function App() {
-  const [message, setMessage] = useState("");
-
-  useEffect(() => {
-    axios.get("http://localhost:8000/")
-      .then(res => setMessage(res.data))
-      .catch(err => console.log(err));
-  }, []);
-
+export default function App() {
   return (
-    <div className="flex h-screen items-center justify-center bg-gray-900">
-      <div className="p-8 rounded-2xl shadow-lg bg-gray-800">
-        <h1 className="text-3xl font-bold text-white">MERN + Tailwind 🚀</h1>
-        <p className="text-lg text-green-400 mt-4">{message}</p>
+      <div className="flex flex-col min-h-screen">
+        <Navbar />
+        <main className="flex-grow">
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/destinations" element={<DestinationsPage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </main>
+        <Footer />
       </div>
-    </div>
   );
 }
-
-export default App;
