@@ -12,19 +12,23 @@ connectDB(); // Connect to MongoDB
 const PORT = process.env.SERVER_PORT || 8000;
 const app = express();
 
+console.log('NODE_ENV:', process.env.NODE_ENV);
+
 app.use(cors());
 app.use(express.json());
 
 app.use('/api/users', userRoutes);
 
 if (process.env.NODE_ENV === 'production') {
-  // set static folder
+  // Since we are using ES modules (import syntax), Node doesn’t provide __dirname by default. You fixed it with:
   const __dirname = path.resolve();
+
+  // set static folder
   app.use(express.static(path.join(__dirname, '/frontend/dist')));
 
   // any route that is not api will be redirected to index.html
-  app.get('*', (req, res) => 
-    res.sendFile(path.resolve(__dirname, 'frontend/dist', 'index.html'))
+  app.get('/', (req, res) => 
+    res.sendFile(path.resolve(__dirname, 'frontend', 'dist', 'index.html'))
   );
 } else {
   app.get('/', (req, res) => {
