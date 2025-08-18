@@ -1,25 +1,39 @@
 import express from "express";
-import mongoose from "mongoose";
 import cors from "cors";
 import dotenv from "dotenv";
+import connectDB from "./config/mongodb.js";
+import userRoutes from './routes/user-routes.js'
+import { errorHandler, notFound } from "./middleware/errorMiddleware.js";
 
 dotenv.config();
+
+connectDB(); // Connect to MongoDB
+const PORT = process.env.SERVER_PORT || 8000;
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 
-// MongoDB connection
-mongoose.connect(process.env.MONGO_URI, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-}).then(() => console.log("MongoDB connected"))
-  .catch(err => console.log(err));
+app.use('/api/users', userRoutes);
 
-// Simple route
-app.get("/", (req, res) => {
-  res.send("Hello from MERN + Tailwind backend 🚀");
+if (process.env.NODE_ENV === 'production') {
+  // set static folder
+  const __dirname = path.resolve();
+  app.use(express.static(path.join(__dirname, '/frontend/build')));
+
+  // any route that is not api will be redirected to index.html
+  app.get('*', (req, res) => 
+    res.sendFile(path.resolve(__dirname, 'frontend', 'build', 'index.html'))
+  );
+} else {
+  app.get('/', (req, res) => {
+    res.send('API is running...');
+  });
+}
+
+app.use(notFound);
+app.use(errorHandler);
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`)
 });
-
-const PORT = process.env.SERVER_PORT || 8000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
