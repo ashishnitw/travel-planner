@@ -1,4 +1,5 @@
 import express from "express";
+import path from 'path';
 import cors from "cors";
 import dotenv from "dotenv";
 import connectDB from "./config/mongodb.js";
@@ -19,11 +20,11 @@ app.use('/api/users', userRoutes);
 if (process.env.NODE_ENV === 'production') {
   // set static folder
   const __dirname = path.resolve();
-  app.use(express.static(path.join(__dirname, '/frontend/build')));
+  app.use(express.static(path.join(__dirname, '/frontend/dist')));
 
   // any route that is not api will be redirected to index.html
   app.get('*', (req, res) => 
-    res.sendFile(path.resolve(__dirname, 'frontend', 'build', 'index.html'))
+    res.sendFile(path.resolve(__dirname, 'frontend/dist', 'index.html'))
   );
 } else {
   app.get('/', (req, res) => {
